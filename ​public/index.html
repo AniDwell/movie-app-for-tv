@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KuroStream</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="/" class="brand" id="brandLink" aria-label="KuroStream Home">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="18" rx="3"></rect>
+          <polygon points="10,8 17,12 10,16" fill="#d90429" stroke="none"></polygon>
+        </svg>
+        <span>KUROSTREAM</span>
+      </a>
+      <nav class="nav-tabs" id="navTabs" aria-label="Browse">
+        <button class="nav-tab active" data-tab="all" type="button">All</button>
+        <button class="nav-tab" data-tab="movie" type="button">Movies</button>
+        <button class="nav-tab" data-tab="series" type="button">Series</button>
+        <button class="nav-tab" data-tab="continue" type="button">Continue</button>
+        <button class="nav-tab" data-tab="watchlist" type="button">My List</button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <label class="search-box" aria-label="Search catalog">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="16.65" y1="16.65" x2="21" y2="21"></line>
+        </svg>
+        <input id="searchInput" type="search" placeholder="Search titles or genres..." autocomplete="off" />
+      </label>
+      <button id="openAddModalBtn" class="btn btn-primary btn-sm" type="button">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Add Title</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        <div class="hero-eyebrow" id="heroEyebrow">FEATURED</div>
+        <h1 class="hero-title" id="heroTitle">Loading...</h1>
+        <div class="hero-meta" id="heroMeta"></div>
+        <p class="hero-synopsis" id="heroSynopsis"></p>
+        <div class="hero-actions">
+          <button id="heroWatchBtn" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <polygon points="7,5 19,12 7,19"></polygon>
+            </svg>
+            <span>Play</span>
+          </button>
+          <button id="heroListBtn" class="btn btn-ghost" type="button">My List</button>
+          <button id="heroDetailsBtn" class="btn btn-ghost" type="button">Details</button>
+        </div>
+      </div>
+      <div class="hero-mark" id="heroMark" aria-hidden="true">01</div>
+    </section>
+
+    <section class="controls-bar">
+      <div class="genre-bar" id="genreBar"></div>
+      <div class="catalog-count" id="catalogCount"></div>
+    </section>
+
+    <section class="catalog-grid" id="catalogGrid" aria-live="polite"></section>
+
+    <div class="empty-state hidden" id="emptyState">
+      <p>No matching titles found.</p>
+      <button id="resetFiltersBtn" class="btn btn-ghost btn-sm" type="button">Reset Filters</button>
+    </div>
+  </main>
+
+  <!-- Video Player Modal -->
+  <div class="modal-backdrop hidden" id="playerModal" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
+    <div class="modal-panel player-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="playerTitle" class="modal-title">Title</h2>
+          <div id="playerSub" class="modal-sub"></div>
+        </div>
+        <button id="closePlayerBtn" class="icon-btn" type="button" aria-label="Close player">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="video-stage" id="videoStage">
+        <video id="videoEl" playsinline preload="metadata"></video>
+        <div class="player-error hidden" id="playerError">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#d90429" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <p id="playerErrorText">Video source unavailable.</p>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <div class="seek-track" id="seekTrack" role="slider" aria-label="Seek timeline" tabindex="0">
+          <div class="seek-fill" id="seekFill"></div>
+          <div class="seek-thumb" id="seekThumb"></div>
+        </div>
+        <div class="controls-row">
+          <div class="controls-left">
+            <button id="btnPlay" class="icon-btn" type="button" aria-label="Play or pause"></button>
+            <button id="btnBack10" class="icon-btn" type="button" aria-label="Back 10 seconds">-10s</button>
+            <button id="btnFwd10" class="icon-btn" type="button" aria-label="Forward 10 seconds">+10s</button>
+            <button id="btnMute" class="icon-btn" type="button" aria-label="Toggle mute"></button>
+            <input id="volumeRange" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume" />
+            <span class="time-readout">
+              <span id="timeCurrent">0:00</span> / <span id="timeDuration">0:00</span>
+            </span>
+          </div>
+          <div class="controls-right">
+            <button id="btnRestart" class="btn btn-ghost btn-xs" type="button">Restart</button>
+            <button id="btnPlayerList" class="btn btn-ghost btn-xs" type="button">+ My List</button>
+            <select id="speedSelect" class="select-compact" aria-label="Playback speed">
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+            <button id="btnFullscreen" class="icon-btn" type="button" aria-label="Fullscreen">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-body">
+        <p id="playerSynopsis" class="player-synopsis"></p>
+        <div id="episodeSection" class="episode-section hidden">
+          <h3>Episodes</h3>
+          <div id="episodeList" class="episode-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Details Modal -->
+  <div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-panel detail-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="detailTitle" class="modal-title"></h2>
+          <div id="detailMeta" class="modal-sub"></div>
+        </div>
+        <button id="closeDetailBtn" class="icon-btn" type="button" aria-label="Close details">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="detail-body">
+        <p id="detailSynopsis" class="detail-synopsis"></p>
+        <div class="detail-actions">
+          <button id="detailWatchBtn" class="btn btn-primary" type="button">Play</button>
+          <button id="detailListBtn" class="btn btn-ghost" type="button">My List</button>
+          <button id="detailDeleteBtn" class="btn btn-danger-ghost" type="button">Delete</button>
+        </div>
+        <div id="detailEpisodes" class="episode-section hidden">
+          <h3>Episodes</h3>
+          <div id="detailEpisodeList" class="episode-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Title Modal -->
+  <div class="modal-backdrop hidden" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-panel form-panel">
+      <div class="modal-header">
+        <h2 id="addModalTitle" class="modal-title">Add Title</h2>
+        <button id="closeAddBtn" class="icon-btn" type="button" aria-label="Close form">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="addForm" class="form-body">
+        <div class="form-grid">
+          <label class="field">
+            <span>Title</span>
+            <input name="title" type="text" required placeholder="e.g. Night Freight" />
+          </label>
+          <label class="field">
+            <span>Type</span>
+            <select name="type">
+              <option value="movie">Movie</option>
+              <option value="series">Series</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Year</span>
+            <input name="year" type="number" min="1900" max="2100" value="2026" />
+          </label>
+          <label class="field">
+            <span>Duration</span>
+            <input name="duration" type="text" placeholder="1h 30m or 24m / ep" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Genres (comma-separated)</span>
+          <input name="genres" type="text" placeholder="Action, Sci-Fi" />
+        </label>
+        <label class="field">
+          <span>Synopsis</span>
+          <textarea name="synopsis" rows="3" placeholder="Brief description..."></textarea>
+        </label>
+        <div class="form-grid">
+          <label class="field">
+            <span>Detected file in /media</span>
+            <select id="mediaSelect">
+              <option value="">None detected</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Local filename</span>
+            <input id="localFileInput" name="localFile" type="text" placeholder="example.mp4" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Or direct Stream URL (.mp4 / .webm)</span>
+          <input id="streamUrlInput" name="streamUrl" type="url" placeholder="https://example.com/video.mp4" />
+        </label>
+        <label class="field">
+          <span>Poster URL (optional)</span>
+          <input id="posterUrlInput" name="posterUrl" type="url" placeholder="https://example.com/poster.jpg" />
+        </label>
+        <p id="addError" class="form-error hidden"></p>
+        <div class="form-actions">
+          <button id="cancelAddBtn" class="btn btn-ghost" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Title</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-panel confirm-panel">
+      <h2 id="confirmTitle" class="modal-title">Confirm Action</h2>
+      <p id="confirmText" class="confirm-text"></p>
+      <div class="form-actions">
+        <button id="confirmCancelBtn" class="btn btn-ghost" type="button">Cancel</button>
+        <button id="confirmOkBtn" class="btn btn-primary" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
