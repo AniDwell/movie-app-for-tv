@@ -1,0 +1,12 @@
+{
+  "name": "kurostream",
+  "version": "1.0.0",
+  "description": "Self-hosted streaming site with dedicated API folder and zero dependencies",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
