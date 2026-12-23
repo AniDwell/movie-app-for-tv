@@ -34,13 +34,17 @@ module.exports = async function apiRouter(req, res) {
 
   let parsedUrl;
   try {
-    parsedUrl = new URL(req.url, 'http://localhost');
+    parsedUrl = new URL(req.url || '/', 'http://localhost');
   } catch {
     return sendJson(res, 400, { error: 'Malformed URL' });
   }
 
-  const pathname = parsedUrl.pathname.replace(/\/+$/, '') || '/';
   const { searchParams } = parsedUrl;
+  const rewrittenPath = searchParams.get('__path');
+  const pathname = rewrittenPath
+    ? `/api/${rewrittenPath.replace(/^\/+/, '').replace(/\/+$/, '')}`
+    : parsedUrl.pathname.replace(/\/+$/, '') || '/';
+  searchParams.delete('__path');
   const method = req.method || 'GET';
 
   try {
